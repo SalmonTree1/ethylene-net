@@ -1,27 +1,3 @@
-// START MAIN:
-//     CREATE loader instance
-    
-//     LOAD produce database
-//     LOAD chamber database
-
-//     IF produce loaded successfully:
-//         GET entire_produce_dictionary FROM loader
-        
-//         FOR EACH [fruit_name, fruit_details] IN entire_produce_dictionary:
-//             PRINT fruit_name
-//             PRINT fruit_details.ethylene_ppm
-//             PRINT fruit_details.decay_rate
-
-//     IF chambers loaded successfully:
-//         GET entire_chamber_dictionary FROM loader
-        
-//         FOR EACH [chamber_name, chamber_details] IN entire_chamber_dictionary:
-//             PRINT chamber_name
-//             PRINT chamber_details.volume_m3
-//             PRINT chamber_details.ach_airflow
-
-// END MAIN
-
 #include "core/ConfigLoader.h"
 #include <iostream>
 
@@ -34,49 +10,53 @@ int main()
     bool ContainerCheck = loader.loadChamberConfig("../data/chamber_config.json");
 
     std::cout << "Produce DB Load: ";
-        if (ProduceCheck) 
-        {
-            std::cout << "PASS\n";
-        } 
-        else 
-        {
-            std::cout << "FAIL\n";
-        }
-
-        std::cout << "Chamber Config Load: ";
-        if (ContainerCheck) 
-        {
-            std::cout << "PASS\n\n";
-        } 
-        else 
-        {
-            std::cout << "FAIL\n\n";
-        }
-
-    // returns ChamberSpec struct copy
-    if (ContainerCheck) 
-    {
-        ChamberSpec chamber = loader.getChamber();
-        std::cout << "--- CHAMBER SPECIFICATIONS ---\n"
-                << "Volume:       " << chamber.volume_m3 << " m^3\n"
-                << "ACH Airflow:  " << chamber.ach_airflow << "\n"
-                << "Default Temp: " << chamber.default_temp_c << " C\n\n";
-    }
-
-    // returns const ProduceSpec* pointer
     if (ProduceCheck) 
     {
-        const ProduceSpec* spec = loader.getProduce("Apple");
-        if (spec != nullptr) 
+        std::cout << "PASS\n";
+    } 
+    else 
+    {
+        std::cout << "FAIL\n";
+    }
+
+    std::cout << "Chamber Config Load: ";
+    if (ContainerCheck) 
+    {
+        std::cout << "PASS\n\n";
+    } 
+    else 
+    {
+        std::cout << "FAIL\n\n";
+    }
+
+    // IF chambers loaded successfully: GET entire_chamber_dictionary FROM loader
+    if (ContainerCheck) 
+    {
+        std::cout << "--- ALL CHAMBER SPECIFICATIONS ---\n";
+        const auto& chamber_db = loader.getAllChambers();
+        
+        // FOR EACH [chamber_name, chamber_details] IN entire_chamber_dictionary
+        for (const auto& [chamber_name, chamber_details] : chamber_db) 
         {
-            std::cout << "--- PRODUCE SPECIFICATION ---\n"
-                    << "Name:         " << spec->name << "\n"
-                    << "Ethylene PPM: " << spec->ethylene_ppm << "\n"
-                    << "Decay Rate:   " << spec->decay_rate << "\n";
-        } 
-        else 
+            std::cout << "Chamber ID:   " << chamber_name << "\n"
+                        << "Volume:       " << chamber_details.volume_m3 << " m^3\n"
+                        << "ACH Airflow:  " << chamber_details.ach_airflow << "\n"
+                        << "Default Temp: " << chamber_details.default_temp_c << " C\n\n";
+        }
+    }
+
+    // IF produce loaded successfully: GET entire_produce_dictionary FROM loader
+    if (ProduceCheck) 
+    {
+        std::cout << "--- ALL PRODUCE SPECIFICATIONS ---\n";
+        const auto& produce_db = loader.getAllProduce();
+        
+        // FOR EACH [fruit_name, fruit_details] IN entire_produce_dictionary
+        for (const auto& [fruit_name, fruit_details] : produce_db) 
         {
-            std::cout << "Item not found in database.\n";
+            std::cout << "Name:         " << fruit_details.name << "\n"
+                        << "Ethylene PPM: " << fruit_details.ethylene_ppm << "\n"
+                        << "Decay Rate:   " << fruit_details.decay_rate << "\n\n";
         }
     }
 

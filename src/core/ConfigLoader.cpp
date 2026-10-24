@@ -89,37 +89,51 @@ bool ConfigLoader::loadChamberConfig(const std::string& filepath)
         return false;
     }
     
-    if (!json_data.is_object()) 
+    // supporting an array of chambers for multi-container
+    if (!json_data.is_array()) 
     {
-        std::cerr << "CRITICAL ERROR: chamber_config must be a JSON Object {}\n";
+        std::cerr << "CRITICAL ERROR: chamber_config must be an Array []\n";
         return false;
     }
         
-    if (!json_data.contains("volume_m3") || !json_data.contains("ach_airflow") || !json_data.contains("default_temp_c")) 
+    for (const auto& item : json_data)
     {
-        std::cerr << "CRITICAL ERROR: Chamber config missing required fields.\n";
-        return false;
+        if (!item.contains("id") || !item.contains("volume_m3") || !item.contains("ach_airflow") || !item.contains("default_temp_c")) 
+        {
+            std::cerr << "WARNING: Skipping chamber missing required fields.\n";
+            continue;
+        }
+
+        if (!item["id"].is_string() || !item["volume_m3"].is_number() || !item["ach_airflow"].is_number() || !item["default_temp_c"].is_number()) 
+        {
+            std::cerr << "WARNING: Skipping chamber with wrong data types.\n";
+            continue;
+        }
+
+        std::string id = item["id"];
+        double vol = item["volume_m3"];
+        double ach = item["ach_airflow"];
+        double temp = item["default_temp_c"];
+
+        if (id.empty() || vol <= 0.0 || ach < 0.0 || temp < -273.15) 
+        {
+            std::cerr << "WARNING: Skipping chamber defying physics or empty ID: " << id << "\n";
+            continue;
+        }
+
+        if (m_chamber_db.find(id) != m_chamber_db.end()) 
+        {
+            std::cerr << "WARNING: Duplicate chamber ID found for " << id << ". Skipping.\n";
+            continue;
+        }
+
+        ChamberSpec new_chamber;
+        new_chamber.volume_m3 = vol;
+        new_chamber.ach_airflow = ach;
+        new_chamber.default_temp_c = temp;
+
+        m_chamber_db[id] = new_chamber;
     }
-
-    if (!json_data["volume_m3"].is_number() || !json_data["ach_airflow"].is_number() || !json_data["default_temp_c"].is_number()) 
-    {
-        std::cerr << "CRITICAL ERROR: Chamber config contains wrong data types.\n";
-        return false;
-    }
-
-    double vol = json_data["volume_m3"];
-    double ach = json_data["ach_airflow"];
-    double temp = json_data["default_temp_c"];
-
-    if (vol <= 0.0 || ach < 0.0 || temp < -273.15) 
-    {
-        std::cerr << "CRITICAL ERROR: Chamber values defy physics.\n";
-        return false;
-    }
-
-    m_chamber_settings.volume_m3 = vol;
-    m_chamber_settings.ach_airflow = ach;
-    m_chamber_settings.default_temp_c = temp;
 
     m_is_chamber_loaded = true;
     return true;
@@ -146,5 +160,9 @@ const ProduceSpec* ConfigLoader::getProduce(const std::string& produce_name) con
 }
 
 ChamberSpec ConfigLoader::getChamber() const {
-    return m_chamber_settings;
+    // kept for backward compatibility if needed, returns a blank or first element if single lookup is called
+    if (!m_chamber_db.empty()) {
+        return m_chamber_db.begin()->second;
+    }
+    return ChamberSpec{};
 }

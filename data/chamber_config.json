@@ -1,5 +1,14 @@
-{
-    "volume_m3": 500.0,
-    "ach_airflow": 2.5,
-    "default_temp_c": 4.0
-}
+[
+    {
+        "id": "chamber_alpha",
+        "volume_m3": 500.0,
+        "ach_airflow": 2.5,
+        "default_temp_c": 4.0
+    },
+    {
+        "id": "chamber_beta",
+        "volume_m3": 300.0,
+        "ach_airflow": 1.5,
+        "default_temp_c": 2.0
+    }
+]

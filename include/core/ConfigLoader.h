@@ -1,22 +1,3 @@
-// CLASS ConfigLoader:
-//     PRIVATE STATE:
-//         // A dictionary mapping a Fruit Name (String) to its ProduceSpec
-//         DICTIONARY m_produce_db 
-        
-//         // NEW: A dictionary mapping a Chamber ID (String) to its ChamberSpec
-//         DICTIONARY m_chamber_db 
-        
-//         BOOLEAN m_is_produce_loaded (Default: False)
-//         BOOLEAN m_is_chamber_loaded (Default: False)
-
-//     PUBLIC CAPABILITIES:
-//         METHOD loadProduceDB(filepath) RETURNS Boolean
-//         METHOD loadChamberConfig(filepath) RETURNS Boolean 
-
-//         // NEW: Getters that return the ENTIRE dictionary for iteration
-//         METHOD getAllProduce() RETURNS Read-Only Reference to m_produce_db
-//         METHOD getAllChambers() RETURNS Read-Only Reference to m_chamber_db
-
 #pragma once
 
 #include "Types.h"
@@ -28,7 +9,9 @@ class ConfigLoader
 private:
     // dictionary mapping string into ProductSpec
     std::unordered_map<std::string, ProduceSpec> m_produce_db; 
-    ChamberSpec m_chamber_settings;
+    
+    // dictionary mapping a Chamber ID/Name string into its ChamberSpec
+    std::unordered_map<std::string, ChamberSpec> m_chamber_db; 
     
     // safety
     bool m_is_produce_loaded{false};
@@ -39,7 +22,16 @@ public:
     bool loadProduceDB(const std::string& filepath);
     bool loadChamberConfig(const std::string& filepath);
 
-    // pointer of data
+    // pointers of data
     const ProduceSpec* getProduce(const std::string& produce_name) const;
-    ChamberSpec getChamber() const;
+    ChamberSpec getChamber() const; // Legacy single getter (optional to keep)
+
+    // pointers return the ENTIRE dictionaries for iteration
+    const std::unordered_map<std::string, ProduceSpec>& getAllProduce() const {
+        return m_produce_db;
+    }
+
+    const std::unordered_map<std::string, ChamberSpec>& getAllChambers() const {
+        return m_chamber_db;
+    }
 };
