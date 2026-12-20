@@ -1,27 +1,21 @@
 # Ethylene Net
 
-A quick C++ logistics simulation engine designed to model ethylene accumulation, helping reliably reduce food waste by suggesting actionable kitchen logistics like advice on optimising space to improve remaining quality life of food.
+A quick C++ logistics simulation engine designed to model ethylene accumulation, helping reliably reduce food waste by suggesting actionable agriculture logistics like advice on optimising space to improve remaining quality life of food.
 
 ## Current State
 * Currently implementing a simple configuration subsystem that ingests JSON parameters for produce decay models and chamber dimensions into memory structures.
 
 ## Features to be implemented
-
 * Modern inventory and volume configuration
-
 * Real time telemetery plotting of remaining quality life
-
 * Cross contamination and priority alerts
-
 * Data saving after every session
-
 * Native Desktop UI
 
 ## Getting Started
 
 These instructions will get you a copy of the project up and running on your local
 machine for development and testing purposes.
-
 
 ### Prerequisites
 To build and run this project, you must have the following installed:
